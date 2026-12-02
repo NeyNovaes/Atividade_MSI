@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-02T19:33:44.209Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "devicePixelRatio": 1.25,
+  "canvas": "960x540",
+  "versions": [
+    {
+      "label": "Antes (legado monolítico)",
+      "leak": {
+        "geometriesBefore": 5,
+        "geometriesAfter": 969,
+        "leaked": 964
+      },
+      "clicks": {
+        "clicks": 30,
+        "errors": 18
+      },
+      "scale": {
+        "rows": [
+          {
+            "entities": 100,
+            "avgMs": 4.05,
+            "p95Ms": 5.3,
+            "fps": 60,
+            "drawCalls": 102,
+            "gpuGeometries": 1068,
+            "errors": 0
+          },
+          {
+            "entities": 250,
+            "avgMs": 9.12,
+            "p95Ms": 10.9,
+            "fps": 60,
+            "drawCalls": 250,
+            "gpuGeometries": 1217,
+            "errors": 0
+          },
+          {
+            "entities": 500,
+            "avgMs": 17.66,
+            "p95Ms": 21.3,
+            "fps": 54.5,
+            "drawCalls": 489,
+            "gpuGeometries": 1469,
+            "errors": 0
+          },
+          {
+            "entities": 1000,
+            "avgMs": 53.42,
+            "p95Ms": 70.5,
+            "fps": 18.6,
+            "drawCalls": 983,
+            "gpuGeometries": 1969,
+            "errors": 0
+          },
+          {
+            "entities": 2000,
+            "avgMs": 183.23,
+            "p95Ms": 259.6,
+            "fps": 5.4,
+            "drawCalls": 1947,
+            "gpuGeometries": 2969,
+            "errors": 0
+          }
+        ],
+        "maxEntitiesAt60fps": 250
+      }
+    },
+    {
+      "label": "Depois (motor modular)",
+      "leak": {
+        "geometriesBefore": 2,
+        "geometriesAfter": 2,
+        "leaked": 0
+      },
+      "clicks": {
+        "clicks": 30,
+        "errors": 0
+      },
+      "scale": {
+        "rows": [
+          {
+            "entities": 100,
+            "avgMs": 1.94,
+            "p95Ms": 2.7,
+            "fps": 60,
+            "drawCalls": 103,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 250,
+            "avgMs": 3.47,
+            "p95Ms": 4.5,
+            "fps": 58,
+            "drawCalls": 249,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 500,
+            "avgMs": 6.4,
+            "p95Ms": 8.1,
+            "fps": 60,
+            "drawCalls": 483,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 1000,
+            "avgMs": 12.01,
+            "p95Ms": 16,
+            "fps": 60,
+            "drawCalls": 975,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 2000,
+            "avgMs": 19.1,
+            "p95Ms": 25.8,
+            "fps": 49.9,
+            "drawCalls": 1949,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 3000,
+            "avgMs": 20.9,
+            "p95Ms": 28.4,
+            "fps": 46.6,
+            "drawCalls": 2926,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 4000,
+            "avgMs": 26.27,
+            "p95Ms": 38.7,
+            "fps": 37.3,
+            "drawCalls": 3878,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 6000,
+            "avgMs": 38.49,
+            "p95Ms": 54.2,
+            "fps": 25.8,
+            "drawCalls": 5827,
+            "gpuGeometries": 2,
+            "errors": 0
+          },
+          {
+            "entities": 8000,
+            "avgMs": 58.13,
+            "p95Ms": 83,
+            "fps": 16.9,
+            "drawCalls": 7749,
+            "gpuGeometries": 2,
+            "errors": 0
+          }
+        ],
+        "maxEntitiesAt60fps": 1000
+      }
+    }
+  ],
+  "errorMessages": [
+    "Uncaught TypeError: Cannot read properties of undefined (reading 'tipo')",
+    "Uncaught TypeError: Cannot read properties of undefined (reading 'tipo')",
+    "Uncaught TypeError: Cannot read properties of undefined (reading 'tipo')",
+    "Uncaught TypeError: Cannot read properties of undefined (reading 'tipo')",
+    "Uncaught TypeError: Cannot read properties of undefined (reading 'tipo')"
+  ]
+}

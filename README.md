@@ -60,6 +60,7 @@ edu3d-engine-prototype/
     ├── ARQUITETURA.md         decisões de arquitetura e guia para novas entidades
     ├── REQUISITOS.md          levantamento da máquina de testes + requisitos mín./recomendados
     ├── ROTEIRO-APRESENTACAO.md roteiro da demonstração e perguntas prováveis
+    ├── Apresentacao-Edu3D.pptx slides (PowerPoint) com o roteiro nas anotações
     └── resultados/            JSON bruto das execuções do benchmark
 ```
 
@@ -74,6 +75,8 @@ Medido nesta máquina (Ryzen 5 7520U, Radeon 610M integrada, 8 GB) com o `benchm
 | Geometrias presas na GPU após criar/remover 1000 objetos | 964–965 | 0 |
 | Erros em 30 cliques | 17–18 (TypeError) | 0 |
 | Pontos alterados para criar um tipo novo | 5 em 2 arquivos existentes (2 dentro do loop/clique) | 1 arquivo novo + 3 linhas de composição; **0 no núcleo** |
+
+Os números acima vêm do Chrome em modo headless (sem janela). **Numa janela visível, que é o uso real**, a GPU integrada também precisa exibir os quadros e os valores absolutos caem: **250 → 1000 entidades a 60 FPS** e **53 → 12 ms** por quadro com 1000 entidades (1 execução). A vantagem da versão nova se mantém, cerca de 4×. Ver [relatório, seção 7.6](docs/RELATORIO.md).
 
 ## Sobre o `projeto.py`
 

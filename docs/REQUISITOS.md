@@ -27,7 +27,7 @@ Coletado em 02/12/2026 com `Get-CimInstance` (PowerShell) e confirmado dentro do
 
 ### Desempenho medido nesta máquina
 
-Da seção 7 do relatório, com mediana de 3 execuções, canvas de 960×540:
+Da seção 7.3 do relatório: modo headless, mediana de 3 execuções, canvas de 960×540. **Em janela visível (seção 7.6), o limite para 60 FPS cai para ~1000 entidades**, porque a GPU integrada também precisa exibir os quadros. Use esse valor para planejar o uso real.
 
 | Entidades na cena | Versão modular (ms por quadro) | Situação |
 |---:|---:|---|
@@ -49,7 +49,7 @@ O requisito técnico obrigatório é um navegador com **WebGL 2**. O Three.js de
 | Memória RAM | 4 GB | 8 GB, com pelo menos 2 GB livres na hora de usar |
 | Tela | 1280×720 | 1920×1080 |
 | Sistema | Windows 10, macOS 11, Linux com driver de vídeo atualizado | Windows 10/11 ou macOS 12+ com drivers atualizados |
-| O que esperar | Cena inicial e algumas centenas de entidades a 60 FPS | Até ~3000 entidades a 60 FPS (medido) |
+| O que esperar | Cena inicial e algumas centenas de entidades a 60 FPS | Até ~1000 entidades a 60 FPS em janela visível (medido) |
 
 O **recomendado** é a própria máquina de referência, então os valores foram medidos. O **mínimo** é uma **estimativa**, não uma medição: corresponde a hardware cerca de 2 a 3 vezes mais lento que o de referência, onde a cena inicial e o uso normal da aula (dezenas a centenas de objetos) cabem com folga. Para confirmar numa máquina específica, abra `benchmark.html` nela. Em 1 a 2 minutos ele mostra quantas entidades aquela máquina suporta.
 

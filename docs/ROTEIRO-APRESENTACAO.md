@@ -1,5 +1,7 @@
 # Roteiro da apresentação (~12 minutos)
 
+Slides: [Apresentacao-Edu3D.pptx](Apresentacao-Edu3D.pptx). O roteiro de cada etapa está nas anotações do apresentador.
+
 Antes de começar: `npm install`, `npm run build`, `npm run preview`. Deixe abertas três abas (`/legado.html`, `/` e `/benchmark.html`) e um terminal na pasta do projeto. Notebook na tomada, outras abas fechadas (ver [REQUISITOS.md](REQUISITOS.md), seção 4).
 
 ## 1. O problema (2 min): aba `legado.html`
@@ -32,7 +34,7 @@ Antes de começar: `npm install`, `npm run build`, `npm run preview`. Deixe aber
 ## 5. Resultados (2 min): aba `benchmark.html`
 
 - Clicar em **Executar benchmark** no começo desta etapa (leva de 1 a 2 minutos) e, enquanto roda, explicar a metodologia (mesma carga, semente fixa, 5 indicadores).
-- Mostrar a tabela final: 500 → 3000 entidades a 60 FPS, vazamento 965 → 0, erros 18 → 0.
+- Mostrar a tabela final. Em janela visível, nesta máquina, espere cerca de 250 → 1000 entidades a 60 FPS, vazamento ~965 → 0 e erros ~18 → 0.
 - Se o benchmark ao vivo der números diferentes: é esperado, porque depende da máquina e do que está aberto. A **proporção** entre as versões é o que importa.
 
 ## 6. Testes e fechamento (1 min)

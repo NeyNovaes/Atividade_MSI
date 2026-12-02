@@ -260,6 +260,19 @@ A malha ondulatória foi implementada nas duas versões, e cada alteração foi 
 - O tempo medido é de **CPU**. O WebGL trabalha de forma assíncrona, então o tempo de GPU não entra por inteiro. A versão headless não limita o FPS ao monitor, por isso os FPS dos JSONs passam de 60. Numa aba normal, o teto é a taxa de atualização da tela (60 Hz nesta máquina).
 - Foram 3 repetições. As medianas são estáveis no limite de 60 FPS (500 e 3000 nas 3 execuções), mas os valores do legado acima de 1000 entidades variam bastante (23 a 47 ms com 1000).
 
+### 7.6 Medição em janela visível (uso real)
+
+Durante a demonstração guiada, o benchmark rodou também num Chrome **visível**, maximizado na tela de 1920×1080 a 60 Hz. Foi 1 execução, com o servidor de desenvolvimento aberto.
+
+| Indicador | Antes | Depois | Ganho |
+|---|---:|---:|---:|
+| Entidades suportadas a 60 FPS | 250 | 1000 | 4× |
+| Tempo de quadro com 1000 entidades | 53,4 ms | 12,0 ms | 4,4× |
+| Geometrias presas na GPU (vazamento) | 964 | 0 | — |
+| Erros em 30 cliques | 18 | 0 | — |
+
+Os valores absolutos são **piores que no modo headless** (seção 7.3). Com a janela visível, o navegador sincroniza com a tela, e a GPU integrada (Radeon 610M) também precisa compor e exibir cada quadro. Quando a fila da GPU enche, `renderer.render()` espera, e essa espera entra no tempo medido. Isso confirma o limite da seção 7.5: no modo headless, parte do custo de GPU fica de fora. **Para planejar o uso real nesta máquina, vale a medição visível: até ~1000 entidades a 60 FPS.** As conclusões não mudam: a versão nova suporta 4 vezes mais entidades, não vaza memória e não gera erros.
+
 ---
 
 ## 8. Como testes automatizados contribuem para a manutenção contínua
@@ -287,7 +300,7 @@ Os quatro sintomas do enunciado tinham causas concretas e mensuráveis:
 - busca O(n²) por quadro e recursos de GPU nunca liberados (desempenho);
 - comportamento decidido por `if/else` por tipo (dificuldade de evoluir).
 
-O micro-motor proposto separa gerenciamento, lógica e renderização. Com isso, a quantidade de entidades a 60 FPS passou de 500 para 3000 nesta máquina, zerou o vazamento de memória de GPU e os erros de clique, e permitiu criar um tipo novo de entidade sem nenhuma alteração no núcleo. O custo é manter o próprio núcleo. Esse custo foi mantido baixo com um motor pequeno, específico e protegido por 20 testes automatizados, incluindo testes que impedem o acoplamento de voltar.
+O micro-motor proposto separa gerenciamento, lógica e renderização. Com isso, a quantidade de entidades a 60 FPS passou de 500 para 3000 nesta máquina no teste headless, e de 250 para 1000 numa janela visível (uso real), zerou o vazamento de memória de GPU e os erros de clique, e permitiu criar um tipo novo de entidade sem nenhuma alteração no núcleo. O custo é manter o próprio núcleo. Esse custo foi mantido baixo com um motor pequeno, específico e protegido por 20 testes automatizados, incluindo testes que impedem o acoplamento de voltar.
 
 ---
 
