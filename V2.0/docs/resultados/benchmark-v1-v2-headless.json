@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-02T20:18:12.387Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "hardware": {
+    "webgl2": true,
+    "cores": 8,
+    "memoryGB": 8,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001506) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "tier": {
+    "supported": true,
+    "tier": "recomendado",
+    "reasons": [
+      "8 threads, 8 GB, GPU AMD Radeon: faixa recomendada."
+    ]
+  },
+  "canvas": "960x540 @ DPR 1",
+  "versions": [
+    {
+      "label": "V1 (motor modular, 1 Mesh por entidade)",
+      "leak": {
+        "before": 2,
+        "after": 2,
+        "leaked": 0
+      },
+      "clicks": {
+        "clicks": 30,
+        "errors": 0
+      },
+      "rows": [
+        {
+          "entities": 1000,
+          "frameMs": 16.66,
+          "fps": 60,
+          "cpuMs": 8.45,
+          "cpuP95": 9.6,
+          "drawCalls": 987,
+          "errors": 0
+        },
+        {
+          "entities": 2000,
+          "frameMs": 16.67,
+          "fps": 60,
+          "cpuMs": 13.54,
+          "cpuP95": 19.2,
+          "drawCalls": 1940,
+          "errors": 0
+        },
+        {
+          "entities": 4000,
+          "frameMs": 20.9,
+          "fps": 47.8,
+          "cpuMs": 20.61,
+          "cpuP95": 26.1,
+          "drawCalls": 3888,
+          "errors": 0
+        },
+        {
+          "entities": 8000,
+          "frameMs": 54.51,
+          "fps": 18.3,
+          "cpuMs": 53.86,
+          "cpuP95": 64.4,
+          "drawCalls": 7767,
+          "errors": 0
+        },
+        {
+          "entities": 16000,
+          "frameMs": 67.22,
+          "fps": 14.9,
+          "cpuMs": 66.19,
+          "cpuP95": 117,
+          "drawCalls": 15544,
+          "errors": 0
+        },
+        {
+          "entities": 32000,
+          "frameMs": 150.83,
+          "fps": 6.6,
+          "cpuMs": 149.62,
+          "cpuP95": 234.7,
+          "drawCalls": 31094,
+          "errors": 0
+        }
+      ],
+      "maxEntitiesAt60fps": 2000
+    },
+    {
+      "label": "V2 (TypeScript, dados + instancing)",
+      "leak": {
+        "before": 3,
+        "after": 3,
+        "leaked": 0
+      },
+      "clicks": {
+        "clicks": 30,
+        "errors": 0
+      },
+      "rows": [
+        {
+          "entities": 1000,
+          "frameMs": 16.67,
+          "fps": 60,
+          "cpuMs": 1.46,
+          "cpuP95": 2,
+          "drawCalls": 4,
+          "errors": 0
+        },
+        {
+          "entities": 2000,
+          "frameMs": 16.66,
+          "fps": 60,
+          "cpuMs": 1.99,
+          "cpuP95": 2.4,
+          "drawCalls": 4,
+          "errors": 0
+        },
+        {
+          "entities": 4000,
+          "frameMs": 20.63,
+          "fps": 48.5,
+          "cpuMs": 2.45,
+          "cpuP95": 3.7,
+          "drawCalls": 4,
+          "errors": 0
+        },
+        {
+          "entities": 8000,
+          "frameMs": 17.23,
+          "fps": 58,
+          "cpuMs": 4.92,
+          "cpuP95": 7,
+          "drawCalls": 4,
+          "errors": 0
+        },
+        {
+          "entities": 16000,
+          "frameMs": 25.14,
+          "fps": 39.8,
+          "cpuMs": 8.6,
+          "cpuP95": 11,
+          "drawCalls": 4,
+          "errors": 0
+        },
+        {
+          "entities": 32000,
+          "frameMs": 41.8,
+          "fps": 23.9,
+          "cpuMs": 16.33,
+          "cpuP95": 19.9,
+          "drawCalls": 4,
+          "errors": 0
+        },
+        {
+          "entities": 64000,
+          "frameMs": 73.43,
+          "fps": 13.6,
+          "cpuMs": 29.08,
+          "cpuP95": 35.9,
+          "drawCalls": 4,
+          "errors": 0
+        }
+      ],
+      "maxEntitiesAt60fps": 8000
+    }
+  ],
+  "mode": "headless"
+}

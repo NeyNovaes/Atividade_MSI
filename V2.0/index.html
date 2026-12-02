@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Edu3D Engine 2.0</title>
+</head>
+<body>
+  <div id="hud">
+    <h1>Edu3D Engine <span class="tag">2.0</span></h1>
+    <div id="tier">Perfil: detectando…</div>
+    <div id="tier-reasons"></div>
+    <div class="metrics" id="metrics">FPS: --</div>
+    <div class="controls">
+      <button id="btn-add-planet" class="wide">+ Adicionar planeta orbital</button>
+      <button id="btn-add-1k">+ 1.000 asteroides</button>
+      <button id="btn-add-10k">+ 10.000 asteroides</button>
+      <button id="btn-add-wave" class="wide">+ [Desafio] Malha ondulatória (plugin)</button>
+      <button id="btn-remove-last" class="danger">- Remover última</button>
+      <button id="btn-remove-1k" class="danger">- Remover 1.000</button>
+    </div>
+    <div id="inspector">Clique numa estrela, planeta, asteroide, trajetória ou na malha. Arraste para girar a câmera.</div>
+    <nav>
+      <a href="/benchmark.html">Benchmark V1 × V2</a> ·
+      Perfis: <a href="?perfil=minimo">mínimo</a> · <a href="?perfil=recomendado">recomendado</a> · <a href="?perfil=alto">alto</a> · <a href="/">automático</a>
+    </nav>
+  </div>
+  <div id="canvas-container"></div>
+  <div id="unsupported" hidden>
+    <div>
+      <h2>Este navegador não atende ao requisito mínimo</h2>
+      <p id="unsupported-reason"></p>
+      <p>Veja docs/REQUISITOS.md: é preciso WebGL 2 com aceleração de hardware (chrome://gpu → "WebGL2: Hardware accelerated").</p>
+    </div>
+  </div>
+  <script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>

@@ -11,6 +11,10 @@ O projeto parte de um cenário fictício: uma aplicação educacional 3D em Java
 | `index.html` | **Depois:** o mesmo conteúdo rodando sobre um pequeno motor de entidades modular |
 | `benchmark.html` | Teste automatizado que mede as duas versões com a mesma carga e mostra o comparativo |
 
+## Versão 2.0
+
+A pasta [V2.0/](V2.0/) contém uma reescrita do motor: TypeScript, dados em colunas e instancing (1 draw call por lote), com perfis mínimo, recomendado e alto tirados do [docs/REQUISITOS.md](docs/REQUISITOS.md). Na mesma máquina e com o mesmo critério, ela sustenta 60 FPS com 8 000 entidades, contra 2 000 da V1. Ver [V2.0/README.md](V2.0/README.md).
+
 ## Como rodar
 
 Pré-requisitos: Node.js 22 LTS ou mais recente e um navegador com WebGL 2 (veja [docs/REQUISITOS.md](docs/REQUISITOS.md)).

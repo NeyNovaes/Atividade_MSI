@@ -15,6 +15,7 @@ export default defineConfig({
     }
   },
   test: {
-    environment: 'node'
+    environment: 'node',
+    include: ['tests/**/*.test.js'] // a V2.0 tem a própria suíte (cd V2.0 && npm test)
   }
 });
