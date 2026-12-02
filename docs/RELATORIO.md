@@ -262,7 +262,7 @@ A malha ondulatória foi implementada nas duas versões, e cada alteração foi 
 
 ### 7.6 Medição em janela visível (uso real)
 
-Durante a demonstração guiada, o benchmark rodou também num Chrome **visível**, maximizado na tela de 1920×1080 a 60 Hz. Foi 1 execução, com o servidor de desenvolvimento aberto.
+Durante a demonstração guiada, o benchmark rodou também num Chrome **visível**, maximizado na tela de 1920×1080 a 60 Hz. Foi 1 execução, com o servidor de desenvolvimento aberto. Dados brutos: `docs/resultados/benchmark-janela-visivel.json`.
 
 | Indicador | Antes | Depois | Ganho |
 |---|---:|---:|---:|
