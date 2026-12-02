@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Edu3D Engine - Versão modular (depois)</title>
+  <link rel="stylesheet" href="/src/ui/hud.css" />
+</head>
+<body>
+  <div id="hud">
+    <h1>Edu3D Micro-Engine <span class="tag after">DEPOIS</span></h1>
+    <div class="metrics" id="metrics">FPS: -- | Entidades: 0 | Draw calls: 0</div>
+    <div class="controls">
+      <button id="btn-add-planet">+ Adicionar planeta orbital</button>
+      <button id="btn-add-batch">+ Stress test (+200 entidades)</button>
+      <!-- @novo-tipo (botão no HTML) -->
+      <button id="btn-add-wave">+ [Desafio] Adicionar malha ondulatória</button>
+      <button id="btn-remove-last" class="danger">- Remover última entidade (com dispose)</button>
+    </div>
+    <div id="inspector">Clique em qualquer objeto 3D (planeta, estrela ou trajetória) para interagir.</div>
+    <nav><a href="/legado.html">Versão legada (antes)</a> · <a href="/benchmark.html">Benchmark comparativo</a></nav>
+  </div>
+  <div id="canvas-container"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

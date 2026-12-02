@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Edu3D - Versão legada (antes)</title>
+  <link rel="stylesheet" href="/src/ui/hud.css" />
+</head>
+<body>
+  <div id="hud">
+    <h1>Edu3D Legado <span class="tag before">ANTES</span></h1>
+    <div class="metrics" id="metrics">FPS: -- | Entidades: 0</div>
+    <div class="controls">
+      <button id="btn-add-planet">+ Adicionar planeta orbital</button>
+      <button id="btn-add-batch">+ Stress test (+200 entidades)</button>
+      <!-- @novo-tipo [legado 5/5] botão no HTML -->
+      <button id="btn-add-wave">+ Adicionar malha ondulatória</button>
+      <button id="btn-remove-last" class="danger">- Remover último objeto (sem dispose)</button>
+    </div>
+    <div id="inspector">Dica: clique numa linha de trajetória orbital e veja o contador de erros.</div>
+    <div id="errors">Erros em execução: 0</div>
+    <nav><a href="/">Versão modular (depois)</a> · <a href="/benchmark.html">Benchmark comparativo</a></nav>
+  </div>
+  <div id="canvas-container"></div>
+  <script type="module">
+    import { iniciarAppLegado, ligarBotoesLegado } from '/src/legacy/legacy-app.js';
+
+    // Instrumentação da página (não faz parte do código legado): conta erros não tratados
+    let erros = 0;
+    const elErros = document.getElementById('errors');
+    window.addEventListener('error', (e) => {
+      erros++;
+      elErros.textContent = `Erros em execução: ${erros} (último: ${e.message})`;
+    });
+
+    iniciarAppLegado(document.getElementById('canvas-container'), {
+      hud: {
+        metricas: document.getElementById('metrics'),
+        inspetor: document.getElementById('inspector')
+      }
+    });
+    ligarBotoesLegado();
+  </script>
+</body>
+</html>

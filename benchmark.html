@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Edu3D - Benchmark antes x depois</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; max-width: 1040px; margin: 0 auto; }
+    h1 { color: #38bdf8; font-size: 1.3rem; }
+    h2 { font-size: 1rem; margin-top: 24px; color: #cbd5e1; }
+    p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+    button { background: #0369a1; color: white; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    a { color: #7dd3fc; }
+    #status { margin: 12px 0; font-family: ui-monospace, monospace; font-size: 0.85rem; color: #fbbf24; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin-top: 8px; }
+    th, td { border: 1px solid #334155; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #1e293b; }
+    .note { font-size: 0.8rem; }
+    #stage { margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Benchmark comparativo — legado (antes) x motor modular (depois)</h1>
+  <p>As duas versões recebem exatamente a mesma carga (asteroides gerados com semente fixa), no mesmo canvas de 960×540.
+     O teste mede tempo de quadro e FPS de 100 a 8000 entidades, geometrias que ficam presas na GPU após criar e remover objetos,
+     e erros em 30 cliques simulados. Leva de 1 a 2 minutos. Deixe a aba visível durante a execução.</p>
+  <button id="run">Executar benchmark</button>
+  <a id="download" download="benchmark-resultados.json" style="display:none">Baixar resultados (JSON)</a>
+  · <a href="/">Versão modular</a> · <a href="/legado.html">Versão legada</a>
+  <div id="status">Aguardando.</div>
+  <div id="results"></div>
+  <div id="stage"></div>
+  <script type="module" src="/src/bench/benchmark.js"></script>
+</body>
+</html>

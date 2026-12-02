@@ -1,0 +1,29 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; overflow: hidden; background: #0f172a; color: #f8fafc; }
+#canvas-container { width: 100vw; height: 100vh; display: block; }
+#hud {
+  position: fixed; top: 16px; left: 16px; z-index: 10;
+  background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+  border: 1px solid #334155; border-radius: 10px; padding: 16px;
+  width: 340px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+h1 { font-size: 1rem; margin-bottom: 8px; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+.tag { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.05em; }
+.tag.after { background: #064e3b; color: #6ee7b7; }
+.tag.before { background: #7f1d1d; color: #fecaca; }
+.metrics { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 12px; line-height: 1.5; }
+.controls { display: flex; flex-direction: column; gap: 8px; }
+button {
+  background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+  padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82rem;
+  text-align: left; transition: background 0.15s;
+}
+button:hover { background: #334155; border-color: #38bdf8; }
+button.danger:hover { border-color: #f87171; color: #fecaca; }
+#inspector {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid #334155;
+  font-size: 0.8rem; color: #94a3b8; min-height: 44px;
+}
+#errors { margin-top: 6px; font-size: 0.78rem; color: #fca5a5; }
+nav { margin-top: 10px; font-size: 0.78rem; }
+nav a { color: #7dd3fc; }
