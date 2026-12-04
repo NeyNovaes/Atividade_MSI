@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { Engine, PROFILES } from '../engine';
+import { Engine, PROFILES, type TierName } from '../engine';
 import { OrbitPlugin } from '../plugins/orbits/OrbitPlugin';
 import { asteroidParams, buildSolarSystem } from '../app/scene';
 // V1 (JavaScript, pasta acima) — usada só para comparação
@@ -48,13 +48,16 @@ export function createV1Adapter(container: HTMLElement, rng: () => number): Benc
 }
 
 export function createV2Adapter(container: HTMLElement, rng: () => number): BenchAdapter {
-  const engine = new Engine(container, { profile: PROFILES.recomendado, pixelRatio: 1, adaptive: false });
+  // Perfil padrão: recomendado (o da máquina de referência). ?perfil=alto mede o visual completo.
+  const param = new URLSearchParams(location.search).get('perfil') as TierName | null;
+  const tier: TierName = param && param in PROFILES ? param : 'recomendado';
+  const engine = new Engine(container, { profile: PROFILES[tier], pixelRatio: 1, adaptive: false });
   const orbits = engine.use(OrbitPlugin());
   buildSolarSystem(orbits);
   const spawned: number[] = [];
   let n = 0;
   return {
-    label: 'V2 (TypeScript, dados + instancing)',
+    label: `V2.1 (dados + instancing, perfil ${tier})`,
     camera: engine.camera,
     renderer: engine.renderer,
     canvas: engine.renderer.domElement,

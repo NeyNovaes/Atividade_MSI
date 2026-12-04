@@ -37,6 +37,24 @@ Da seção 7.3 do relatório: modo headless, mediana de 3 execuções, canvas de
 | 4000 | 18,2 | Cerca de 50 FPS |
 | 8000 | 36,5 | Cerca de 27 FPS, ainda utilizável |
 
+### Máquina de desenvolvimento da V2.1 (perfil alto)
+
+Coletado em 03/12/2026, também com `Get-CimInstance`. É nela que o perfil **alto** e a qualidade gráfica da V2.1 foram calibrados. Ela **não substitui** a máquina de referência acima: os perfis mínimo e recomendado continuam medidos na Radeon 610M.
+
+| Item | Máquina de desenvolvimento |
+|---|---|
+| Tipo | Desktop (placa-mãe Colorful CH510M-K) |
+| Sistema operacional | Windows 11 Pro, build 26300 |
+| Processador | Intel Core i5-11400: 6 núcleos / 12 threads, 2,6 GHz base |
+| Placa de vídeo | NVIDIA GeForce RTX 5060 **dedicada**, 8 GB (o Windows informa 4 095 MB porque esse campo do WMI tem teto de 4 GB) |
+| WebGL no navegador | ANGLE (NVIDIA GeForce RTX 5060, Direct3D 11) |
+| Memória RAM | 16 GB DDR4 2 667 MHz (2 × 8 GB), 6 GB livres na coleta |
+| Tela | 2560×1440 a 180 Hz |
+| Plano de energia | Alto desempenho |
+| Ferramentas | Node.js 26.13.0, npm 11.20.0 |
+
+**Classificação automática:** perfil **alto** (GPU dedicada e 12 threads). Com o monitor de 180 Hz, o painel mostra até 180 FPS. O critério de "60 FPS" do benchmark usa o intervalo real entre quadros e não muda.
+
 ## 2. Requisitos para **usar** o protótipo (assistir, apresentar, interagir)
 
 O requisito técnico obrigatório é um navegador com **WebGL 2**. O Three.js deixou de suportar WebGL 1 na versão r163, e o projeto usa a r170.

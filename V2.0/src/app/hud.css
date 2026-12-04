@@ -1,5 +1,5 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, sans-serif; overflow: hidden; background: #0b1120; color: #f8fafc; }
+body { font-family: system-ui, -apple-system, sans-serif; overflow: hidden; background: #000; color: #f8fafc; }
 #canvas-container { width: 100vw; height: 100vh; }
 #hud {
   position: fixed; top: 16px; left: 16px; z-index: 10; width: 360px;
@@ -10,7 +10,8 @@ body { font-family: system-ui, -apple-system, sans-serif; overflow: hidden; back
 h1 { font-size: 1rem; color: #38bdf8; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .tag { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: #1e3a8a; color: #bfdbfe; letter-spacing: 0.05em; }
 #tier { font-size: 0.8rem; color: #fbbf24; font-weight: 600; }
-#tier-reasons { font-size: 0.72rem; color: #94a3b8; margin-bottom: 8px; }
+#tier-reasons { font-size: 0.72rem; color: #94a3b8; }
+#visual { font-size: 0.72rem; color: #7dd3fc; margin: 2px 0 8px; }
 .metrics { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 12px; line-height: 1.5; min-height: 2.4em; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .controls .wide { grid-column: span 2; }

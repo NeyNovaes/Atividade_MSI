@@ -2,7 +2,7 @@ import { Engine, PROFILES, classifyHardware, probeHardware, type EntityId, type 
 import { OrbitPlugin } from '../plugins/orbits/OrbitPlugin';
 import { WavePlugin } from '../plugins/wave/WavePlugin';
 import { StarfieldPlugin } from '../plugins/starfield/StarfieldPlugin';
-import { asteroidParams, buildSolarSystem, createRng } from './scene';
+import { asteroidParams, buildShowcase, buildSolarSystem, createRng, exoplanetParams } from './scene';
 import './hud.css';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -15,6 +15,19 @@ const tier: TierName = forced && forced in PROFILES ? forced : detected.tier;
 
 $('tier').textContent = `Perfil: ${tier}${forced ? ' (forçado pela URL)' : ' (detectado)'}`;
 $('tier-reasons').textContent = detected.reasons.join(' ');
+{
+  const p = PROFILES[tier];
+  const features = [
+    'HDR + ACES',
+    p.bloom !== 'off' ? `bloom ${p.bloom === 'full' ? 'cheio' : 'meia res.'}` : 'sem bloom',
+    p.msaaSamples ? `MSAA ${p.msaaSamples}×` : p.antialias ? 'MSAA' : 'sem AA',
+    `ruído ${p.noiseOctaves} oitavas`,
+    p.atmospheres ? 'atmosferas' : '',
+    p.eclipses ? 'eclipses' : '',
+    p.milkyWay ? 'Via Láctea' : ''
+  ].filter(Boolean);
+  $('visual').textContent = `Visual: ${features.join(' · ')}`;
+}
 
 if (!detected.supported) {
   $('unsupported').hidden = false;
@@ -37,8 +50,21 @@ engine.use(StarfieldPlugin());
 const orbits = engine.use(OrbitPlugin());
 const wave = engine.use(WavePlugin());
 
-const created: EntityId[] = buildSolarSystem(orbits);
-engine.start();
+const created: EntityId[] = [...buildSolarSystem(orbits), ...buildShowcase(orbits)];
+
+// Vista inicial opcional, útil para apresentação: ?camera=x,y,z&alvo=x,y,z
+const vec = (v: string | null) => v?.split(',').map(Number).filter((n) => Number.isFinite(n));
+const cam = vec(new URLSearchParams(location.search).get('camera'));
+const target = vec(new URLSearchParams(location.search).get('alvo'));
+if (cam?.length === 3) engine.camera.position.set(cam[0], cam[1], cam[2]);
+if (target?.length === 3) engine.controls.target.set(target[0], target[1], target[2]);
+// Compila os shaders antes do primeiro quadro (a página continua respondendo)
+inspector.textContent = 'Preparando shaders da GPU…';
+const t0 = performance.now();
+engine.warmUp().then(() => {
+  engine.start();
+  inspector.textContent = `Shaders prontos em ${((performance.now() - t0) / 1000).toFixed(1)} s. Clique numa estrela, planeta, asteroide, trajetória ou na malha. Arraste para girar a câmera.`;
+});
 
 // ---------- 3. Interface ----------
 const rng = createRng(Date.now() % 100000);
@@ -60,10 +86,9 @@ function removeLast(n: number) {
 
 $('btn-add-planet').addEventListener('click', () => {
   const n = counter++;
-  created.push(orbits.spawnBody({
-    name: `Exoplaneta #${n}`, radius: 0.35 + rng() * 0.4, distance: 3 + rng() * 11,
-    speed: 0.4 + rng() * 1.4, color: [0xa855f7, 0x34d399, 0xfbbf24, 0x60a5fa, 0xf472b6][n % 5], yOffset: (rng() - 0.5) * 2
-  }));
+  const params = exoplanetParams(rng, n);
+  created.push(orbits.spawnBody(params));
+  inspector.textContent = `${params.name}: superfície "${params.surface}"${params.rings ? ' com anéis' : ''}, gerada por ruído procedural na GPU.`;
 });
 $('btn-add-1k').addEventListener('click', () => addAsteroids(1000));
 $('btn-add-10k').addEventListener('click', () => addAsteroids(10000));

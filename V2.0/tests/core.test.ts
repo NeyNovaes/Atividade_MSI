@@ -133,6 +133,24 @@ describe('InstancedBatch — 1 draw call para N entidades', () => {
     expect(batch.mesh.count).toBe(2);
   });
 
+  it('atributos extras e overlays seguem as instâncias após swap-remove e crescimento', () => {
+    const scene = new THREE.Scene();
+    const geometry = new THREE.SphereGeometry();
+    const batch = new InstancedBatch('b', geometry, new THREE.MeshBasicMaterial(), scene, 2, [{ name: 'aSeed', size: 2 }]);
+    const overlay = batch.addOverlay(new THREE.MeshBasicMaterial());
+    batch.add(1, 0xffffff, { aSeed: [10, 11] });
+    batch.add(2, 0xffffff, { aSeed: [20, 21] });
+    batch.add(3, 0xffffff, { aSeed: [30, 31] }); // cresce para 4: overlay é recriado
+    const current = scene.children.filter((c) => c !== batch.mesh)[0] as THREE.InstancedMesh;
+    expect(current).not.toBe(overlay);
+    expect(current.instanceMatrix).toBe(batch.mesh.instanceMatrix); // mesmo buffer, nada copiado
+    expect(current.count).toBe(3);
+    batch.remove(1);
+    expect(batch.getAttribute(3, 'aSeed', 1)).toBe(31);
+    expect(current.count).toBe(2);
+    expect((geometry.getAttribute('aSeed') as THREE.InstancedBufferAttribute).count).toBe(4);
+  });
+
   it('sync escreve posição, escala e rotação na matriz da instância', () => {
     const sim = new Simulation();
     const batch = new InstancedBatch('b', new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), sim.scene);

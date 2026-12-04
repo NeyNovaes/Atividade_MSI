@@ -1,4 +1,4 @@
-# Edu3D Engine 2.0
+# Edu3D Engine 2.0 (versão 2.1: qualidade gráfica)
 
 Versão 2.0 do protótipo da atividade de **Manutenção de Sistemas**: o mesmo conteúdo educacional da V1 (sistema solar, trajetórias clicáveis, asteroides e malha ondulatória), reescrito sobre um motor **orientado a dados** e pensado a partir dos requisitos mínimos e recomendados levantados em [../docs/REQUISITOS.md](../docs/REQUISITOS.md).
 
@@ -17,7 +17,7 @@ Mesma carga (asteroides com semente fixa), mesmo canvas 960×540 com densidade d
 | Maior carga medida | 32 000 (6 FPS) | 64 000 (13,6 FPS) |
 | Geometrias presas na GPU após 5× criar/remover 1 000 | 0 | 0 |
 | Erros em 30 cliques | 0 | 0 |
-| Testes automatizados | 20 | 31 |
+| Testes automatizados | 20 | 31 (39 na V2.1) |
 
 Os arquivos brutos estão em [docs/resultados/](docs/resultados/). A seção [Leitura honesta dos números](#leitura-honesta-dos-números) explica o que eles mostram e o que não mostram.
 
@@ -29,15 +29,15 @@ Pré-requisitos: **Node.js 22 LTS ou mais recente** e um navegador com **WebGL 2
 cd V2.0
 npm install        # three, typescript, vite, vitest
 npm run dev        # http://localhost:5173
-npm test           # 31 testes (Vitest, rodam no Node, sem navegador)
+npm test           # 39 testes (Vitest, rodam no Node, sem navegador)
 npm run typecheck  # verificação de tipos do TypeScript (modo strict)
 npm run build      # typecheck + versão de produção em dist/
 ```
 
 Páginas:
 
-- `http://localhost:5173/`: aplicação. O perfil é detectado sozinho; para forçar um, use `?perfil=minimo`, `?perfil=recomendado` ou `?perfil=alto`.
-- `http://localhost:5173/benchmark.html`: comparação V1 × V2. Importa o código da V1 da pasta acima, então rode a partir deste repositório completo. Leva de 1 a 3 minutos, com a aba visível.
+- `http://localhost:5173/`: aplicação. O perfil é detectado sozinho; para forçar um, use `?perfil=minimo`, `?perfil=recomendado` ou `?perfil=alto`. Para uma vista inicial fixa (apresentação): `?camera=x,y,z&alvo=x,y,z`.
+- `http://localhost:5173/benchmark.html`: comparação V1 × V2 (V2 no perfil recomendado; `?perfil=alto` mede o visual completo). Importa o código da V1 da pasta acima, então rode a partir deste repositório completo. Leva de 1 a 3 minutos, com a aba visível.
 
 ## Decisões: o que escolhi e por quê
 
@@ -75,6 +75,64 @@ Assim, uma máquina do perfil mínimo continua fluida ao receber 10 000 asteroid
 
 ![10 000 asteroides em 5 draw calls](docs/captura-10k.png)
 
+## Qualidade gráfica (V2.1)
+
+A V2.1 mantém o motor orientado a dados e o instancing e troca a aparência de protótipo por uma cena próxima do fotorrealismo. O perfil **alto** foi calibrado na máquina de desenvolvimento: Intel i5-11400, **NVIDIA RTX 5060**, 16 GB de RAM e monitor 2560×1440 a 180 Hz. Ver [../docs/REQUISITOS.md](../docs/REQUISITOS.md).
+
+![Visão geral da V2.1](docs/v21-visao-geral.png)
+
+| | |
+|---|---|
+| ![Planeta terrestre](docs/v21-planeta-terrestre.png) | ![Gigante gasoso com anéis](docs/v21-gigante-gasoso.png) |
+| ![Asteroides irregulares](docs/v21-asteroides.png) | ![Malha ondulatória](docs/v21-malha-ondulatoria.png) |
+
+### O que mudou
+
+| Área | V2.0 | V2.1 |
+|---|---|---|
+| Cor e exposição | Sem tone mapping | **HDR**: alvo em ponto flutuante, tone mapping **ACES**, saída sRGB |
+| Iluminação | Luz ambiente forte + luz direcional vinda de cima | A **estrela é a única fonte de luz**: dia, noite e terminador corretos |
+| Sombras | Nenhuma | **Eclipses analíticos** com penumbra (raio × esfera no shader) e sombra dos anéis |
+| Planetas | Esfera de cor sólida | **Superfícies procedurais** na GPU: terrestre (oceanos, continentes, gelo, nuvens animadas, luzes das cidades à noite, reflexo do Sol no mar), rochoso, gasoso (faixas com rotação diferencial e tempestade), gelo (rachaduras) e lava (emissão HDR) |
+| Atmosfera | Nenhuma | Borda iluminada no disco + halo aditivo, com tom avermelhado no terminador |
+| Estrela | Disco amarelo chapado | Granulação animada, manchas, escurecimento de limbo, coroa com raios e bloom |
+| Asteroides | Esferas perfeitas em cores neon | **Forma irregular única por instância** (ruído no vertex shader), tons reais de asteroides C/S/M |
+| Céu | 600–5 000 pontos quadrados iguais | Até 15 000 estrelas com magnitude e cor por temperatura, cintilação, **Via Láctea procedural** com faixas de poeira |
+| Trajetórias | Linhas de 1 px serrilhadas | Linhas com espessura e antialiasing (`Line2`) |
+| Malha ondulatória | Wireframe sem luz | Superfície iluminada com normal analítica, Fresnel, grade antisserrilhada e cristas brilhantes |
+| Anéis | Nenhum | Faixas e divisões procedurais, sombra do planeta no anel e do anel no planeta |
+
+**Nenhuma textura é baixada.** Tudo sai de ruído calculado na GPU, então não há arquivos de imagem no repositório nem licenças de imagens a respeitar, o detalhe aguenta aproximar a câmera e cada corpo tem aparência própria (semente).
+
+### Como isso cabe no motor sem perder o instancing
+
+- `InstancedBatch` ganhou **atributos por instância**: tipo de superfície, semente, atmosfera, inclinação do eixo e anéis. Cada planeta é diferente, mas todos continuam em **1 draw call**.
+- `InstancedBatch.addOverlay()` desenha um passe extra (atmosfera, coroa) reaproveitando os **mesmos buffers da GPU**: +1 draw call, para qualquer quantidade de entidades.
+- O motor ganhou `render/glsl.ts`, com ruído simplex, fBm, relevo e sombra analítica, e `render/PostProcessing.ts`, com HDR, bloom e MSAA. Os dois são genéricos: os testes de arquitetura continuam garantindo que o motor não conhece nenhum tipo concreto.
+- O que é específico de corpos celestes (os shaders de planeta, estrela, anel e rocha) fica no plugin `orbits/shaders.ts`.
+
+### O que cada perfil liga
+
+| | Mínimo | Recomendado | **Alto (RTX 5060)** |
+|---|---|---|---|
+| Pós-processamento HDR + bloom | não (tone mapping no shader) | bloom em meia resolução | bloom em resolução cheia |
+| MSAA | não | 2× | 4× |
+| Oitavas de ruído | 3 | 4 | 6 |
+| Segmentos da esfera | 24 | 48 | 128 |
+| Triângulos por asteroide | 80 | 80 | 1 280 |
+| Atmosferas, coroa, eclipses | não | sim | sim |
+| Via Láctea | não | sim | sim |
+| Estrelas de fundo | 1 500 | 4 000 | 15 000 |
+
+### Problemas encontrados e como foram resolvidos
+
+- **Relevo "quebrado" em blocos de 2×2 pixels.** O relevo calculado com derivadas de tela (`dFdx`/`dFdy`) sobre ruído de alta frequência gera blocos, visíveis no gelo, em Marte e nos asteroides. Nos planetas, o relevo passou a ser calculado por diferenças finitas **no espaço do objeto**, sobre uma altura suave. Nos asteroides, que são pequenos na tela, o relevo por pixel foi retirado; a forma vem do vertex shader.
+- **Primeira visita com a aba travada.** Sem cache de shaders, o primeiro quadro levava cerca de 10 s, porque o ANGLE traduz GLSL para HLSL e o compilador da Microsoft desenrolava os laços do fBm. Duas correções: (1) o número de oitavas virou *uniform*, então o laço não é desenrolado; (2) `Engine.warmUp()` compila em paralelo (`KHR_parallel_shader_compile`) antes do primeiro quadro, com a página respondendo e a mensagem "Preparando shaders…". Resultado medido: de 21 s com a aba travada para cerca de 5 s com a aba respondendo. O `compileAsync` do Three.js r170 não resolvia sem um `gl.flush()` a cada consulta, e por isso a espera foi escrita no motor.
+
+### Ray tracing e DLSS
+
+Não são acessíveis pelo navegador: DLSS exige o SDK da NVIDIA num programa nativo (Direct3D 12/Vulkan), e nem o WebGL 2 nem o WebGPU expõem os núcleos RT. O que a V2.1 faz é **ray tracing analítico no shader**: eclipses, sombra dos anéis, atmosfera e coroa traçam raios contra esferas e planos. Numa cena feita de esferas, o resultado é exato e muito mais barato que o ray tracing genérico.
+
 ## API em 1 minuto
 
 ```ts
@@ -109,11 +167,12 @@ V2.0/
 │   │   ├── Simulation.ts       núcleo SEM navegador (roda no Node e nos testes)
 │   │   ├── Engine.ts           camada de navegador: renderer, câmera, loop, clique
 │   │   ├── Picking.ts / Kinds.ts / EventBus.ts / types.ts
-│   │   └── quality/            HardwareTier (perfis) e AdaptiveResolution
+│   │   ├── quality/            HardwareTier (perfis) e AdaptiveResolution
+│   │   └── render/             GLSL genérico (ruído, relevo, sombra analítica) e pós-processamento HDR
 │   ├── plugins/                ← TIPOS DE ENTIDADE (um plugin por pasta)
-│   │   ├── orbits/             estrela, planetas, asteroides e trajetórias
+│   │   ├── orbits/             estrela, planetas, asteroides, anéis e trajetórias (+ shaders.ts)
 │   │   ├── wave/               DESAFIO: malha ondulatória animada na GPU
-│   │   └── starfield/          fundo de estrelas que varia com o perfil
+│   │   └── starfield/          céu: estrelas com magnitude/cor e Via Láctea procedural
 │   ├── app/                    ← INTERFACE: cena inicial, HUD e botões
 │   └── bench/                  ← benchmark V1 × V2
 ├── tests/                      core, plugins + regras de arquitetura, quality
@@ -131,5 +190,7 @@ V2.0/
 ## Limitações conhecidas
 
 - O picking analítico trata corpos como esferas e trajetórias como anéis horizontais. Um tipo de forma nova precisa fornecer o próprio `PickProvider`.
-- Cada entidade de um lote instanciado usa a mesma geometria. Formas diferentes exigem lotes diferentes, um draw call por lote.
+- Cada entidade de um lote instanciado usa a mesma geometria de base. A V2.1 varia a forma no vertex shader (asteroides) e a aparência no fragment shader (planetas), mas uma topologia realmente diferente ainda exige outro lote.
+- Os shaders procedurais custam GPU: no perfil mínimo, com GPU integrada fraca, use `?perfil=minimo` se a resolução adaptativa cair demais.
+- Na primeira visita os shaders levam alguns segundos para compilar (a página continua respondendo). Nas visitas seguintes o navegador usa o cache.
 - A detecção de hardware depende do que o navegador revela. Firefox e Safari não informam a memória, e alguns navegadores escondem o nome da GPU. Nesses casos, a resolução adaptativa corrige o perfil durante o uso.

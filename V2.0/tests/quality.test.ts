@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { classifyHardware } from '../src/engine/quality/HardwareTier';
+import { PROFILES, classifyHardware } from '../src/engine/quality/HardwareTier';
 import { AdaptiveResolution } from '../src/engine/quality/AdaptiveResolution';
 
 describe('Classificação de hardware (baseada em docs/REQUISITOS.md)', () => {
@@ -31,6 +31,25 @@ describe('Classificação de hardware (baseada em docs/REQUISITOS.md)', () => {
   it('GPU dedicada + 8 threads → alto', () => {
     const r = classifyHardware({ webgl2: true, cores: 12, memoryGB: 8, gpu: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11)' });
     expect(r.tier).toBe('alto');
+  });
+
+  it('máquina de desenvolvimento (i5-11400, RTX 5060, 16 GB → Chrome informa 8) → alto', () => {
+    const r = classifyHardware({
+      webgl2: true, cores: 12, memoryGB: 8,
+      gpu: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)'
+    });
+    expect(r.tier).toBe('alto');
+  });
+
+  it('a qualidade visual cresce do mínimo ao alto, e o mínimo dispensa pós-processamento', () => {
+    const { minimo, recomendado, alto } = PROFILES;
+    expect(minimo.bloom).toBe('off');
+    expect(minimo.msaaSamples).toBe(0);
+    expect(alto.bloom).toBe('full');
+    for (const k of ['noiseOctaves', 'sphereSegments', 'starCount', 'msaaSamples'] as const) {
+      expect(minimo[k], k).toBeLessThanOrEqual(recomendado[k]);
+      expect(recomendado[k], k).toBeLessThanOrEqual(alto[k]);
+    }
   });
 
   it('Safari/Firefox sem deviceMemory ainda classificam', () => {
