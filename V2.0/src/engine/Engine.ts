@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Simulation, type Plugin } from './Simulation';
 import { AdaptiveResolution } from './quality/AdaptiveResolution';
 import { PROFILES, type QualityProfile } from './quality/HardwareTier';
+import { PostProcessing } from './render/PostProcessing';
 import type { EntityId } from './types';
 
 export interface EngineStats {
@@ -39,6 +40,8 @@ export class Engine {
   readonly camera: THREE.PerspectiveCamera;
   readonly controls: OrbitControls;
   readonly profile: QualityProfile;
+  /** Cadeia HDR (bloom + tone mapping); null no perfil mínimo. */
+  readonly post: PostProcessing | null;
   private readonly adaptive: AdaptiveResolution | null;
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -55,10 +58,18 @@ export class Engine {
     this.profile = options.profile ?? PROFILES.recomendado;
     this.sim = new Simulation({ profile: this.profile });
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: this.profile.antialias, powerPreference: 'high-performance' });
+    const usePost = this.profile.bloom !== 'off';
+    // Com pós-processamento o MSAA fica no alvo HDR; o canvas não precisa do próprio
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.profile.antialias && !usePost, powerPreference: 'high-performance' });
     const startRatio = options.pixelRatio ?? Math.min(window.devicePixelRatio, this.profile.maxPixelRatio);
     this.renderer.setPixelRatio(startRatio);
     this.renderer.setSize(container.clientWidth, container.clientHeight);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = this.profile.exposure;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setClearColor(0x000000, 1);
+    // Vários passes por quadro: zera a contagem de draw calls manualmente, uma vez por quadro
+    this.renderer.info.autoReset = false;
     container.appendChild(this.renderer.domElement);
 
     this.adaptive =
@@ -66,15 +77,16 @@ export class Engine {
         ? null
         : new AdaptiveResolution(this.profile.minPixelRatio, Math.min(window.devicePixelRatio, this.profile.maxPixelRatio), startRatio);
 
-    this.camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 500);
-    this.camera.position.set(0, 12, 22);
+    this.camera = new THREE.PerspectiveCamera(55, container.clientWidth / container.clientHeight, 0.05, 2000);
+    this.camera.position.set(0, 9, 24);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
+    this.controls.minDistance = 2;
+    this.controls.maxDistance = 400;
 
-    const scene = this.sim.scene;
-    scene.background = new THREE.Color(0x0b1120);
-    const sun = new THREE.PointLight(0xfff1c1, 600, 0, 2);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35), new THREE.DirectionalLight(0xffffff, 1.1), sun);
+    // Espaço é preto. A iluminação é responsabilidade dos plugins (quem cria a fonte de luz)
+    this.sim.scene.background = null;
+    this.post = usePost ? new PostProcessing(this.renderer, this.sim.scene, this.camera, this.profile) : null;
 
     this.sim.events.on('system:error', ({ system, error }) => {
       const message = `Sistema "${system}" desativado após erro: ${error instanceof Error ? error.message : String(error)}`;
@@ -87,6 +99,29 @@ export class Engine {
 
   use<Api>(plugin: Plugin<Api>): Api {
     return this.sim.use(plugin);
+  }
+
+  /**
+   * Compila os shaders da cena sem travar a página (KHR_parallel_shader_compile).
+   * Sem isso, a primeira visita (sem cache de shaders do navegador) congela a aba por
+   * vários segundos no primeiro quadro. Compila a variante certa: com pós-processamento,
+   * os materiais desenham no alvo HDR (sem tone mapping), não no canvas.
+   */
+  async warmUp(maxWaitMs = 60_000): Promise<void> {
+    this.renderer.setRenderTarget(this.post ? this.post.composer.readBuffer : null);
+    const materials = this.renderer.compile(this.sim.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    const programs = [...materials]
+      .map((m) => (this.renderer.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram)
+      .filter((p): p is { isReady(): boolean } => !!p);
+    const gl = this.renderer.getContext();
+    const t0 = performance.now();
+    // O compileAsync do Three.js r170 só consulta o estado; sem um flush por consulta o
+    // navegador não envia o link à GPU enquanto nenhum quadro é desenhado, e a espera não termina
+    while (programs.some((p) => !p.isReady()) && performance.now() - t0 < maxWaitMs) {
+      gl.flush();
+      await new Promise((resolve) => setTimeout(resolve, 16));
+    }
   }
 
   start(): void {
@@ -113,7 +148,10 @@ export class Engine {
     this.step(interval / 1000);
     const cpu = performance.now() - t0;
 
-    if (this.adaptive?.sample(interval, cpu)) this.renderer.setPixelRatio(this.adaptive.pixelRatio);
+    if (this.adaptive?.sample(interval, cpu)) {
+      this.renderer.setPixelRatio(this.adaptive.pixelRatio);
+      this.post?.setPixelRatio(this.adaptive.pixelRatio);
+    }
     this.collectStats(now, interval, cpu);
   }
 
@@ -121,7 +159,9 @@ export class Engine {
   step(dt: number): void {
     this.sim.advance(dt);
     this.controls.update();
-    this.renderer.render(this.sim.scene, this.camera);
+    this.renderer.info.reset();
+    if (this.post) this.post.render();
+    else this.renderer.render(this.sim.scene, this.camera);
   }
 
   /** Seleciona a entidade sob o ponto da tela e executa sua interação. */
@@ -140,6 +180,7 @@ export class Engine {
     this.stop();
     this.cleanup.forEach((fn) => fn());
     this.sim.dispose();
+    this.post?.dispose();
     this.controls.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
@@ -158,6 +199,7 @@ export class Engine {
       this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+      this.post?.setSize(this.container.clientWidth, this.container.clientHeight);
     };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);

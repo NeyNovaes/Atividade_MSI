@@ -111,13 +111,13 @@ Se o tipo tiver muitas instâncias da mesma forma, use `InstancedBatch` e grave 
 | Arrastar para girar a câmera | Só conta como clique se o ponteiro andou menos de 6 px. |
 | Navegador sem WebGL 2 | Mensagem explicativa em vez de tela preta. |
 
-## Testes (31)
+## Testes (39 na V2.1)
 
 | Arquivo | O que garante |
 |---|---|
-| `core.test.ts` | SoAStore com 100 000 entradas e remoções intercaladas; destroy em todos os stores; IDs não reaproveitados; passo fixo; determinismo com quadros de tamanhos diferentes; isolamento de falhas; plugin instalado uma vez; lote instanciado após swap-remove e crescimento; matriz de instância correta; picking raio × esfera e raio × plano |
-| `plugins.test.ts` | 10 000 asteroides em 1 lote; movimento proporcional ao tempo; pausa no clique; destroy liberando o lote; clique acertando estrela, planeta e trajetória; WavePlugin (o desafio) liberando a GPU ao destruir; quantidade de estrelas por perfil; **3 regras de arquitetura** |
-| `quality.test.ts` | Classificação da máquina de referência como *recomendado*; sem WebGL 2; GPU por software; abaixo do mínimo; GPU dedicada; navegador sem `deviceMemory`; resolução adaptativa descendo, subindo e sem oscilar |
+| `core.test.ts` | SoAStore com 100 000 entradas e remoções intercaladas; destroy em todos os stores; IDs não reaproveitados; passo fixo; determinismo com quadros de tamanhos diferentes; isolamento de falhas; plugin instalado uma vez; lote instanciado após swap-remove e crescimento; matriz de instância correta; **V2.1:** atributos por instância e overlays compartilhando buffers após swap-remove e crescimento; picking raio × esfera e raio × plano |
+| `plugins.test.ts` | 10 000 asteroides em 1 lote; movimento proporcional ao tempo; pausa no clique; destroy liberando o lote; clique acertando estrela, planeta e trajetória; WavePlugin (o desafio) liberando a GPU ao destruir; quantidade de estrelas por perfil; **V2.1:** superfície, semente e inclinação no lote certo; estrela como fonte de luz e corpos como sombras de eclipse; anéis acompanhando o corpo e liberados ao destruir; overlays só nos perfis que pedem; Via Láctea por perfil e liberada no dispose; **3 regras de arquitetura** |
+| `quality.test.ts` | Classificação da máquina de referência como *recomendado*; sem WebGL 2; GPU por software; abaixo do mínimo; GPU dedicada; navegador sem `deviceMemory`; resolução adaptativa descendo, subindo e sem oscilar; **V2.1:** máquina de desenvolvimento (RTX 5060) como *alto*; qualidade visual crescente do mínimo ao alto |
 
 Como a `Simulation` não depende do navegador, os testes criam a simulação real com os plugins reais, sem dublês, e rodam no Node em menos de 2 segundos.
 

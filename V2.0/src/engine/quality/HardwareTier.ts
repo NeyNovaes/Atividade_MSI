@@ -4,20 +4,57 @@
  */
 export type TierName = 'minimo' | 'recomendado' | 'alto';
 
+export type BloomQuality = 'off' | 'half' | 'full';
+
 export interface QualityProfile {
   readonly tier: TierName;
   readonly maxPixelRatio: number;
   readonly minPixelRatio: number;
+  /** MSAA do canvas (usado quando não há pós-processamento). */
   readonly antialias: boolean;
-  /** Segmentos da esfera compartilhada (menos triângulos em GPU fraca). */
+  /** Segmentos da esfera dos corpos grandes (menos triângulos em GPU fraca). */
   readonly sphereSegments: number;
   readonly starCount: number;
+
+  // ---------- Qualidade visual (V2.1) ----------
+  /** Brilho HDR (bloom): desligado, em meia resolução ou em resolução cheia. */
+  readonly bloom: BloomQuality;
+  /** Amostras de MSAA do alvo HDR do pós-processamento (0 = sem MSAA). */
+  readonly msaaSamples: number;
+  /** Oitavas de ruído nos shaders procedurais (mais = mais detalhe de superfície). */
+  readonly noiseOctaves: number;
+  /** Subdivisão do icosaedro das rochas (1 = 80 triângulos, 2 = 320, 3 = 1 280). */
+  readonly rockDetail: number;
+  /** Atmosferas e coroa estelar (passe aditivo extra). */
+  readonly atmospheres: boolean;
+  /** Sombras analíticas: eclipses e sombra de anéis. */
+  readonly eclipses: boolean;
+  /** Faixa da Via Láctea no fundo. */
+  readonly milkyWay: boolean;
+  /** Linhas com espessura e antialiasing (Line2) em vez de linhas de 1 px. */
+  readonly smoothLines: boolean;
+  /** Exposição do tone mapping ACES. */
+  readonly exposure: number;
 }
 
 export const PROFILES: Readonly<Record<TierName, QualityProfile>> = {
-  minimo: { tier: 'minimo', maxPixelRatio: 1, minPixelRatio: 0.6, antialias: false, sphereSegments: 12, starCount: 600 },
-  recomendado: { tier: 'recomendado', maxPixelRatio: 1.5, minPixelRatio: 0.75, antialias: true, sphereSegments: 20, starCount: 2000 },
-  alto: { tier: 'alto', maxPixelRatio: 2, minPixelRatio: 1, antialias: true, sphereSegments: 32, starCount: 5000 }
+  minimo: {
+    tier: 'minimo', maxPixelRatio: 1, minPixelRatio: 0.6, antialias: false, sphereSegments: 24, starCount: 1500,
+    bloom: 'off', msaaSamples: 0, noiseOctaves: 3, rockDetail: 1, atmospheres: false, eclipses: false,
+    milkyWay: false, smoothLines: false, exposure: 1.0
+  },
+  recomendado: {
+    tier: 'recomendado', maxPixelRatio: 1.5, minPixelRatio: 0.75, antialias: true, sphereSegments: 48, starCount: 4000,
+    bloom: 'half', msaaSamples: 2, noiseOctaves: 4, rockDetail: 1, atmospheres: true, eclipses: true,
+    milkyWay: true, smoothLines: true, exposure: 1.0
+  },
+  // Calibrado na máquina de desenvolvimento: Intel Core i5-11400 (12 threads),
+  // NVIDIA GeForce RTX 5060 (8 GB), 16 GB de RAM, monitor 2560×1440 a 180 Hz.
+  alto: {
+    tier: 'alto', maxPixelRatio: 2, minPixelRatio: 1, antialias: true, sphereSegments: 128, starCount: 15000,
+    bloom: 'full', msaaSamples: 4, noiseOctaves: 6, rockDetail: 3, atmospheres: true, eclipses: true,
+    milkyWay: true, smoothLines: true, exposure: 1.0
+  }
 };
 
 export interface HardwareInfo {
